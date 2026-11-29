@@ -1,0 +1,12 @@
+<resources>
+    <string name="app_name">Dead World Rising</string>
+    <string name="auth_subtitle">Post-Apocalyptic Survival &amp; Compound Command</string>
+    <string name="auth_sign_in_button">Sign in with Google</string>
+    <string name="auth_cloud_note">Sign in to sync your compound, heroes, and survival supplies across sessions.</string>
+    <string name="tab_map">MAP</string>
+    <string name="tab_garage">GARAGE</string>
+    <string name="tab_heroes">HEROES</string>
+    <string name="drawer_title">FIELD OPS &amp; SUPPLIES</string>
+    <string name="recruit_card_cta">USE 1 RECRUITMENT CARD</string>
+    <string name="sign_out">Sign Out</string>
+</resources>

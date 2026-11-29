@@ -1,0 +1,229 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Core Primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidCommanderState(data, userId) {
+      return data.userId is string &&
+             data.userId == userId &&
+             data.userId == request.auth.uid &&
+             data.commanderName is string &&
+             data.commanderName.size() >= 1 &&
+             data.commanderName.size() <= 60 &&
+             data.wood is int && data.wood >= 0 && data.wood <= 1000000 &&
+             data.metal is int && data.metal >= 0 && data.metal <= 1000000 &&
+             data.food is int && data.food >= 0 && data.food <= 1000000 &&
+             data.water is int && data.water >= 0 && data.water <= 1000000 &&
+             data.medicine is int && data.medicine >= 0 && data.medicine <= 1000000 &&
+             data.coins is int && data.coins >= 0 && data.coins <= 1000000 &&
+             data.cards is int && data.cards >= 0 && data.cards <= 100000 &&
+             data.spinCount is int && data.spinCount >= 0 && data.spinCount <= 100000 &&
+             data.garageRestored is bool &&
+             data.medicalCenterRestored is bool &&
+             data.trainingGroundRestored is bool &&
+             data.researchLabRestored is bool &&
+             data.garageLevel is int && data.garageLevel >= 1 && data.garageLevel <= 20 &&
+             data.medicalCenterLevel is int && data.medicalCenterLevel >= 1 && data.medicalCenterLevel <= 20 &&
+             data.trainingGroundLevel is int && data.trainingGroundLevel >= 1 && data.trainingGroundLevel <= 20 &&
+             data.researchLabLevel is int && data.researchLabLevel >= 1 && data.researchLabLevel <= 20 &&
+             data.survivorsRescuedDaily is int && data.survivorsRescuedDaily >= 0 && data.survivorsRescuedDaily <= 1000 &&
+             data.woodCollectedDaily is int && data.woodCollectedDaily >= 0 && data.woodCollectedDaily <= 100000 &&
+             data.patientsTreatedDaily is int && data.patientsTreatedDaily >= 0 && data.patientsTreatedDaily <= 1000 &&
+             data.bossesDefeatedWeekly is int && data.bossesDefeatedWeekly >= 0 && data.bossesDefeatedWeekly <= 1000 &&
+             data.buildingsUpgradedWeekly is int && data.buildingsUpgradedWeekly >= 0 && data.buildingsUpgradedWeekly <= 1000 &&
+             data.survivorsRescuedWeekly is int && data.survivorsRescuedWeekly >= 0 && data.survivorsRescuedWeekly <= 10000 &&
+             data.dailyRescueClaimed is bool &&
+             data.dailyWoodClaimed is bool &&
+             data.dailyTreatClaimed is bool &&
+             data.weeklyBossClaimed is bool &&
+             data.weeklyUpgradeClaimed is bool &&
+             data.weeklyRescueClaimed is bool &&
+             data.dailyPackClaimedDate is string && data.dailyPackClaimedDate.size() <= 20 &&
+             data.patientsWaiting is int && data.patientsWaiting >= 0 && data.patientsWaiting <= 10 &&
+             data.playerX is number && data.playerX >= -20.0 && data.playerX <= 20.0 &&
+             data.playerZ is number && data.playerZ >= -20.0 && data.playerZ <= 20.0;
+    }
+
+    function isValidHeroRecord(data, userId) {
+      return data.userId is string &&
+             data.userId == userId &&
+             data.userId == request.auth.uid &&
+             data.heroKey is string &&
+             data.heroKey.size() >= 1 &&
+             data.heroKey.size() <= 50 &&
+             data.name is string &&
+             data.name.size() >= 1 &&
+             data.name.size() <= 50 &&
+             data.rarity is string &&
+             data.rarity in ['N', 'R', 'SR', 'SSR', 'UR'] &&
+             data.role is string &&
+             data.role.size() >= 1 &&
+             data.role.size() <= 30 &&
+             data.attack is int && data.attack >= 0 && data.attack <= 100000 &&
+             data.defense is int && data.defense >= 0 && data.defense <= 100000 &&
+             data.hp is int && data.hp >= 1 && data.hp <= 1000000 &&
+             data.level is int && data.level >= 1 && data.level <= 100 &&
+             data.copies is int && data.copies >= 1 && data.copies <= 999 &&
+             data.skill is string &&
+             data.skill.size() >= 1 &&
+             data.skill.size() <= 80;
+    }
+
+    function isValidFieldLogEntry(data, userId) {
+      return data.userId is string &&
+             data.userId == userId &&
+             data.userId == request.auth.uid &&
+             data.category is string &&
+             data.category in ['RECRUIT', 'SCAVENGE', 'MEDICAL', 'BUILD', 'COMBAT', 'SUPPLY'] &&
+             data.message is string &&
+             data.message.size() >= 1 &&
+             data.message.size() <= 240;
+    }
+
+    match /users/{userId} {
+      allow get, list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'commanderName', 'wood', 'metal', 'food', 'water', 'medicine',
+                         'coins', 'cards', 'spinCount',
+                         'garageRestored', 'medicalCenterRestored', 'trainingGroundRestored', 'researchLabRestored',
+                         'garageLevel', 'medicalCenterLevel', 'trainingGroundLevel', 'researchLabLevel',
+                         'survivorsRescuedDaily', 'woodCollectedDaily', 'patientsTreatedDaily',
+                         'bossesDefeatedWeekly', 'buildingsUpgradedWeekly', 'survivorsRescuedWeekly',
+                         'dailyRescueClaimed', 'dailyWoodClaimed', 'dailyTreatClaimed',
+                         'weeklyBossClaimed', 'weeklyUpgradeClaimed', 'weeklyRescueClaimed',
+                         'dailyPackClaimedDate', 'patientsWaiting', 'playerX', 'playerZ',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'commanderName', 'wood', 'metal', 'food', 'water', 'medicine',
+                         'coins', 'cards', 'spinCount',
+                         'garageRestored', 'medicalCenterRestored', 'trainingGroundRestored', 'researchLabRestored',
+                         'garageLevel', 'medicalCenterLevel', 'trainingGroundLevel', 'researchLabLevel',
+                         'survivorsRescuedDaily', 'woodCollectedDaily', 'patientsTreatedDaily',
+                         'bossesDefeatedWeekly', 'buildingsUpgradedWeekly', 'survivorsRescuedWeekly',
+                         'dailyRescueClaimed', 'dailyWoodClaimed', 'dailyTreatClaimed',
+                         'weeklyBossClaimed', 'weeklyUpgradeClaimed', 'weeklyRescueClaimed',
+                         'dailyPackClaimedDate', 'patientsWaiting', 'playerX', 'playerZ',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().createdAt is timestamp &&
+                       incoming().createdAt <= request.time &&
+                       incoming().updatedAt is timestamp &&
+                       incoming().updatedAt <= request.time &&
+                       isValidCommanderState(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       isValidCommanderState(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().updatedAt is timestamp &&
+                       incoming().updatedAt <= request.time &&
+                       (
+                         // Action: Map movement sync
+                         incoming().diff(existing()).affectedKeys().hasOnly(['playerX', 'playerZ', 'updatedAt']) ||
+                         // Action: Gameplay progression update (scavenge, medical, build, recruit, missions)
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'commanderName', 'wood', 'metal', 'food', 'water', 'medicine',
+                           'coins', 'cards', 'spinCount',
+                           'garageRestored', 'medicalCenterRestored', 'trainingGroundRestored', 'researchLabRestored',
+                           'garageLevel', 'medicalCenterLevel', 'trainingGroundLevel', 'researchLabLevel',
+                           'survivorsRescuedDaily', 'woodCollectedDaily', 'patientsTreatedDaily',
+                           'bossesDefeatedWeekly', 'buildingsUpgradedWeekly', 'survivorsRescuedWeekly',
+                           'dailyRescueClaimed', 'dailyWoodClaimed', 'dailyTreatClaimed',
+                           'weeklyBossClaimed', 'weeklyUpgradeClaimed', 'weeklyRescueClaimed',
+                           'dailyPackClaimedDate', 'patientsWaiting', 'playerX', 'playerZ',
+                           'updatedAt'
+                         ])
+                       );
+
+      allow delete: if false;
+
+      match /heroes/{heroId} {
+        allow get: if isOwner(userId) && isValidId(heroId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(userId) &&
+                         isValidId(heroId) &&
+                         incoming().keys().hasAll([
+                           'userId', 'heroKey', 'name', 'rarity', 'role',
+                           'attack', 'defense', 'hp', 'level', 'copies', 'skill',
+                           'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'heroKey', 'name', 'rarity', 'role',
+                           'attack', 'defense', 'hp', 'level', 'copies', 'skill',
+                           'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().createdAt is timestamp &&
+                         incoming().createdAt <= request.time &&
+                         incoming().updatedAt is timestamp &&
+                         incoming().updatedAt <= request.time &&
+                         isValidHeroRecord(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+                         isValidId(userId) &&
+                         isValidId(heroId) &&
+                         isValidHeroRecord(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().heroKey == existing().heroKey &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().updatedAt is timestamp &&
+                         incoming().updatedAt <= request.time &&
+                         (
+                           // Action: Level up / duplicate recruitment boost
+                           incoming().diff(existing()).affectedKeys().hasOnly([
+                             'attack', 'defense', 'hp', 'level', 'copies', 'updatedAt'
+                           ])
+                         );
+
+        allow delete: if false;
+      }
+
+      match /logs/{logId} {
+        allow get: if isOwner(userId) && isValidId(logId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(userId) &&
+                         isValidId(logId) &&
+                         incoming().keys().hasAll(['userId', 'category', 'message', 'createdAt']) &&
+                         incoming().keys().hasOnly(['userId', 'category', 'message', 'createdAt']) &&
+                         incoming().createdAt is timestamp &&
+                         incoming().createdAt <= request.time &&
+                         isValidFieldLogEntry(incoming(), userId);
+
+        allow update, delete: if false;
+      }
+    }
+  }
+}

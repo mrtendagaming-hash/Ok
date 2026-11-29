@@ -1,0 +1,6 @@
+{
+  "name": "Dead World Rising",
+  "description": "Post-apocalyptic survival, compound restoration, and hero recruitment RPG.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

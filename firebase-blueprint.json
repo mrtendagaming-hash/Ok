@@ -1,0 +1,107 @@
+{
+  "entities": {
+    "CommanderState": {
+      "title": "CommanderState",
+      "description": "Persistent survival compound state, resources, structure levels, mission progress, and map coordinates for an authenticated player.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Authenticated Firebase UID" },
+        "commanderName": { "type": "string", "description": "Commander display name" },
+        "wood": { "type": "integer", "description": "Wood supply count" },
+        "metal": { "type": "integer", "description": "Metal supply count" },
+        "food": { "type": "integer", "description": "Food supply count" },
+        "water": { "type": "integer", "description": "Water supply count" },
+        "medicine": { "type": "integer", "description": "Medicine supply count" },
+        "coins": { "type": "integer", "description": "Coins balance" },
+        "cards": { "type": "integer", "description": "Recruitment cards balance" },
+        "spinCount": { "type": "integer", "description": "Cumulative hero recruitment spins" },
+        "garageRestored": { "type": "boolean", "description": "Whether Garage HQ is restored" },
+        "medicalCenterRestored": { "type": "boolean", "description": "Whether Medical Center is restored" },
+        "trainingGroundRestored": { "type": "boolean", "description": "Whether Training Ground is restored" },
+        "researchLabRestored": { "type": "boolean", "description": "Whether Research Lab is restored" },
+        "garageLevel": { "type": "integer", "description": "Garage HQ level" },
+        "medicalCenterLevel": { "type": "integer", "description": "Medical Center level" },
+        "trainingGroundLevel": { "type": "integer", "description": "Training Ground level" },
+        "researchLabLevel": { "type": "integer", "description": "Research Lab level" },
+        "survivorsRescuedDaily": { "type": "integer", "description": "Daily survivors rescued progress" },
+        "woodCollectedDaily": { "type": "integer", "description": "Daily wood collected progress" },
+        "patientsTreatedDaily": { "type": "integer", "description": "Daily patients treated progress" },
+        "bossesDefeatedWeekly": { "type": "integer", "description": "Weekly threats defeated progress" },
+        "buildingsUpgradedWeekly": { "type": "integer", "description": "Weekly buildings upgraded progress" },
+        "survivorsRescuedWeekly": { "type": "integer", "description": "Weekly survivors rescued progress" },
+        "dailyRescueClaimed": { "type": "boolean", "description": "Daily rescue mission claimed" },
+        "dailyWoodClaimed": { "type": "boolean", "description": "Daily wood mission claimed" },
+        "dailyTreatClaimed": { "type": "boolean", "description": "Daily treat mission claimed" },
+        "weeklyBossClaimed": { "type": "boolean", "description": "Weekly boss mission claimed" },
+        "weeklyUpgradeClaimed": { "type": "boolean", "description": "Weekly upgrade mission claimed" },
+        "weeklyRescueClaimed": { "type": "boolean", "description": "Weekly rescue mission claimed" },
+        "dailyPackClaimedDate": { "type": "string", "description": "YYYY-MM-DD date string of last daily pack claim" },
+        "patientsWaiting": { "type": "integer", "description": "Survivors currently awaiting treatment in Garage" },
+        "playerX": { "type": "number", "description": "Dr. Emily X coordinate on compound map" },
+        "playerZ": { "type": "number", "description": "Dr. Emily Z coordinate on compound map" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update" }
+      },
+      "required": [
+        "userId", "commanderName", "wood", "metal", "food", "water", "medicine", "coins", "cards",
+        "spinCount", "garageRestored", "medicalCenterRestored", "trainingGroundRestored", "researchLabRestored",
+        "garageLevel", "medicalCenterLevel", "trainingGroundLevel", "researchLabLevel",
+        "survivorsRescuedDaily", "woodCollectedDaily", "patientsTreatedDaily",
+        "bossesDefeatedWeekly", "buildingsUpgradedWeekly", "survivorsRescuedWeekly",
+        "dailyRescueClaimed", "dailyWoodClaimed", "dailyTreatClaimed",
+        "weeklyBossClaimed", "weeklyUpgradeClaimed", "weeklyRescueClaimed",
+        "dailyPackClaimedDate", "patientsWaiting", "playerX", "playerZ",
+        "createdAt", "updatedAt"
+      ]
+    },
+    "HeroRecord": {
+      "title": "HeroRecord",
+      "description": "Recruited hero in a player's roster with combat stats and upgrade level.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase UID" },
+        "heroKey": { "type": "string", "description": "Canonical hero identifier" },
+        "name": { "type": "string", "description": "Hero name" },
+        "rarity": { "type": "string", "enum": ["N", "R", "SR", "SSR", "UR"], "description": "Hero rarity tier" },
+        "role": { "type": "string", "description": "Hero tactical role" },
+        "attack": { "type": "integer", "description": "Hero attack power" },
+        "defense": { "type": "integer", "description": "Hero defense rating" },
+        "hp": { "type": "integer", "description": "Hero health points" },
+        "level": { "type": "integer", "description": "Hero level" },
+        "copies": { "type": "integer", "description": "Duplicate copies recruited" },
+        "skill": { "type": "string", "description": "Signature combat or support skill" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on recruitment" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on upgrade" }
+      },
+      "required": [
+        "userId", "heroKey", "name", "rarity", "role", "attack", "defense", "hp", "level", "copies", "skill", "createdAt", "updatedAt"
+      ]
+    },
+    "FieldLogEntry": {
+      "title": "FieldLogEntry",
+      "description": "Chronological tactical log entry for compound activity, recruitment, and medical treatment.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase UID" },
+        "category": { "type": "string", "enum": ["RECRUIT", "SCAVENGE", "MEDICAL", "BUILD", "COMBAT", "SUPPLY"], "description": "Event category" },
+        "message": { "type": "string", "description": "Log summary message" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp" }
+      },
+      "required": ["userId", "category", "message", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/CommanderState" },
+      "description": "Per-user survival compound state and resources."
+    },
+    "/users/{userId}/heroes/{heroId}": {
+      "schema": { "$ref": "#/entities/HeroRecord" },
+      "description": "Recruited hero roster belonging to the user."
+    },
+    "/users/{userId}/logs/{logId}": {
+      "schema": { "$ref": "#/entities/FieldLogEntry" },
+      "description": "Recent tactical field logs belonging to the user."
+    }
+  }
+}
