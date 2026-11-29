@@ -406,7 +406,7 @@ onSignOut = {
         }  
     }  
 }
-
+} 
 @Composable
 private fun TopTacticalHud(
 state: CommanderState?,
