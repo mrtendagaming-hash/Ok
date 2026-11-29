@@ -94,9 +94,6 @@ import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.auth
 import com.google.firebase.firestore.FirebaseFirestore
 import kotlinx.coroutines.launch
-
-@Composable
-
 @Composable
 fun AppNavigation() {
     var currentUser by remember {
