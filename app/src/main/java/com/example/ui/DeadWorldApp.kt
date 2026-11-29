@@ -155,10 +155,6 @@ fun AppNavigation() {
     }
 }
   
-        )  
-    }  
-}
-
 @Composable
 private fun DeadWorldMain(
 currentUserId: String,
