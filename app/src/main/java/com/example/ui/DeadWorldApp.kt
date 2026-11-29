@@ -225,9 +225,6 @@ ModalNavigationDrawer(
 onSignOut = {
     scope.launch {
         drawerState.close()
-    }
-}
-
                 }  
             }  
         )  
